@@ -1,59 +1,234 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Eficaz — Gerenciamento de Eventos
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Plataforma de gerenciamento de eventos com inscrições, desenvolvida como projeto avaliador para a vaga de desenvolvedor na Eficaz Marketing. Permite criar, editar e cancelar eventos, gerenciar inscrições com regras de negócio robustas (lotação, duplicidade, status, prazo) e expõe uma API REST pública.
 
-## About Laravel
+---
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Stack
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+| Camada | Tecnologia |
+|---|---|
+| Linguagem | PHP 8.4 |
+| Framework | Laravel 12 |
+| Front-end | Blade puro + CSS minimalista + JS vanilla |
+| Banco (dev/prod) | MySQL 8 |
+| Banco (testes) | SQLite in-memory |
+| Testes | Pest PHP |
+| Análise estática | Larastan nível 8 |
+| Formatação | Laravel Pint |
+| Ambiente | Docker Compose (app + nginx + mysql) |
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+---
 
-## Learning Laravel
+## Requisitos
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+**Com Docker (recomendado):**
+- Docker Engine 24+
+- Docker Compose v2
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+**Sem Docker:**
+- PHP 8.4 com extensões: `pdo_mysql`, `mbstring`, `bcmath`, `intl`, `zip`
+- Composer 2
+- MySQL 8
 
-## Laravel Sponsors
+---
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+## Setup com Docker (recomendado)
 
-### Premium Partners
+```bash
+# 1. Clone o repositório
+git clone <url-do-repo> eficaz && cd eficaz
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+# 2. Suba os containers
+docker compose up -d --build
 
-## Contributing
+# 3. Instale dependências
+docker compose exec app composer install
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+# 4. Configure o ambiente
+docker compose exec app cp .env.example .env
+docker compose exec app php artisan key:generate
 
-## Code of Conduct
+# 5. Crie as tabelas e popule com dados de seed
+docker compose exec app php artisan migrate --seed
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+# 6. Compile os assets (opcional — já versionado em public/build)
+docker compose exec app npm install && docker compose exec app npm run build
+```
 
-## Security Vulnerabilities
+Acesse: **http://localhost**
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+---
 
-## License
+## Setup local (sem Docker)
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+```bash
+composer install
+cp .env.example .env
+# Edite .env com suas credenciais MySQL
+php artisan key:generate
+php artisan migrate --seed
+php artisan serve
+```
+
+Acesse: **http://localhost:8000**
+
+---
+
+## Rodando os testes
+
+Os testes usam SQLite in-memory — não requerem MySQL em execução.
+
+```bash
+# Dentro do container
+docker compose exec app composer test
+
+# Ou diretamente (sem Docker)
+composer test
+```
+
+Output esperado: **52 testes, 131 assertions — verde.**
+
+---
+
+## Qualidade de código
+
+```bash
+# Formatar código (Laravel Pint)
+docker compose exec app composer pint
+
+# Análise estática (Larastan nível 8)
+docker compose exec app composer stan
+
+# Roda Pint + Larastan + Pest de uma vez
+docker compose exec app composer check
+```
+
+Meta: **0 erros no Larastan, Pint sem diff, todos os testes verdes.**
+
+---
+
+## API REST
+
+Endpoint público (sem autenticação): `GET /api/events`
+
+Retorna eventos paginados com `subscribers_count` e dados do criador.
+
+```bash
+curl http://localhost/api/events | jq .
+```
+
+Exemplo de retorno:
+
+```json
+{
+    "data": [
+        {
+            "id": 3,
+            "title": "Hackathon Aberto",
+            "description": "Hackathon com vagas disponíveis.",
+            "starts_at": "2026-06-07T04:41:02+00:00",
+            "location": "Belo Horizonte",
+            "capacity": 20,
+            "status": "active",
+            "subscribers_count": 3,
+            "creator": {
+                "id": 1,
+                "name": "Creator One"
+            }
+        },
+        {
+            "id": 2,
+            "title": "Workshop de Laravel (lotado)",
+            "description": "Workshop com vagas limitadas — todas preenchidas.",
+            "starts_at": "2026-06-22T08:15:12+00:00",
+            "location": "Rio de Janeiro",
+            "capacity": 5,
+            "status": "active",
+            "subscribers_count": 5,
+            "creator": {
+                "id": 1,
+                "name": "Creator One"
+            }
+        }
+    ],
+    "links": {
+        "first": "http://localhost/api/events?page=1",
+        "last": "http://localhost/api/events?page=1",
+        "prev": null,
+        "next": null
+    },
+    "meta": {
+        "current_page": 1,
+        "from": 1,
+        "last_page": 1,
+        "per_page": 15,
+        "to": 6,
+        "total": 6
+    }
+}
+```
+
+---
+
+## Usuários de seed
+
+| E-mail | Senha | Papel |
+|---|---|---|
+| `creator1@example.com` | `password` | Criador de eventos |
+| `creator2@example.com` | `password` | Criador de eventos |
+| `attendee@example.com` | `password` | Participante |
+
+Os seeds também criam 6 eventos variados: futuros, com capacidade limitada, um lotado, um cancelado e um já iniciado — cobrindo todos os cenários de validação.
+
+---
+
+## Decisões técnicas
+
+O processo de planejamento e as decisões arquiteturais estão documentados em:
+
+- [`PLANEJAMENTO.md`](plans/PLANEJAMENTO.md) — visão geral, modelagem, rotas e regras de negócio
+- [`plans/`](plans/) — plano de execução dividido por etapa (01 a 09)
+
+Destaques:
+
+- **Controllers finos**: toda lógica de inscrição/cancelamento vive em `SubscriptionService`, nunca no controller.
+- **Exceções tipadas**: `EventFullException`, `DuplicateSubscriptionException`, `EventNotActiveException`, `EventAlreadyStartedException` — sem retornos `false`/`null` para sinalizar erro.
+- **Policies**: `EventPolicy` e `SubscriptionPolicy` centralizam autorização; `authorize()` nos controllers.
+- **Form Requests**: validação de input isolada de lógica de negócio.
+- **Blade puro**: sem Tailwind, sem Alpine.js — CSS único minimalista processado pelo Vite.
+- **Testes SQLite in-memory**: isolamento total, execução em ~5s.
+
+---
+
+## Estrutura de pastas
+
+```
+app/
+  Exceptions/          # exceções tipadas de negócio
+  Http/
+    Controllers/       # controllers finos (web + Api/)
+    Requests/          # Form Requests com regras de validação
+    Resources/         # API Resources (EventResource)
+  Models/              # Eloquent — sem regras de negócio
+  Policies/            # autorização (EventPolicy, SubscriptionPolicy)
+  Services/            # regras de negócio (SubscriptionService)
+database/
+  migrations/          # schema versionado
+  seeders/             # UserSeeder + EventSeeder
+plans/                 # planejamento por etapa
+resources/
+  css/                 # app.css minimalista
+  js/                  # app.js vanilla
+  views/
+    events/            # CRUD de eventos + lista de inscritos
+    layouts/           # layout base Blade
+    my-registrations/  # "Minhas inscrições"
+    partials/          # modal de confirmação JS
+routes/
+  web.php              # rotas autenticadas e públicas
+  api.php              # GET /api/events
+tests/
+  Feature/             # testes HTTP + banco
+  Unit/                # testes de SubscriptionService isolado
+```
