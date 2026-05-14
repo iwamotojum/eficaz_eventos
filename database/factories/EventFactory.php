@@ -25,6 +25,18 @@ class EventFactory extends Factory
         ];
     }
 
+    public function active(): static
+    {
+        return $this->state(['status' => 'active']);
+    }
+
+    public function future(): static
+    {
+        return $this->state([
+            'starts_at' => fake()->dateTimeBetween('+1 day', '+6 months'),
+        ]);
+    }
+
     public function cancelled(): static
     {
         return $this->state(['status' => 'cancelled']);

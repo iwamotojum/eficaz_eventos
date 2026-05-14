@@ -1,7 +1,7 @@
 <?php
 
-it('a aplicação responde com sucesso', function () {
+it('a aplicação redireciona para eventos', function () {
     $response = $this->get('/');
 
-    $response->assertStatus(200);
+    $response->assertRedirect(route('events.index'));
 });
