@@ -197,6 +197,7 @@ Destaques:
 - **Policies**: `EventPolicy` e `SubscriptionPolicy` centralizam autorização; `authorize()` nos controllers.
 - **Form Requests**: validação de input isolada de lógica de negócio.
 - **Blade puro**: sem Tailwind, sem Alpine.js — CSS único minimalista processado pelo Vite.
+- **Night mode**: tema escuro via CSS custom properties + `localStorage`. Botão "Escuro/Claro" na nav; preferência persiste entre sessões. Script inline no `<head>` evita flash de tema errado (FOUC).
 - **Testes SQLite in-memory**: isolamento total, execução em ~5s.
 
 ---

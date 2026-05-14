@@ -1,3 +1,21 @@
+/* ── 0. Alternador de tema ─────────────────────────────────────────────── */
+(function () {
+    var KEY = 'eficaz-theme';
+    var html = document.documentElement;
+    var btn  = document.getElementById('theme-toggle');
+    if (!btn) return;
+
+    function label() { return html.dataset.theme === 'dark' ? 'Claro' : 'Escuro'; }
+    btn.textContent = label();
+
+    btn.addEventListener('click', function () {
+        var next = html.dataset.theme === 'dark' ? 'light' : 'dark';
+        html.dataset.theme = next;
+        localStorage.setItem(KEY, next);
+        btn.textContent = label();
+    });
+}());
+
 /* ── 1. Modal de confirmação ───────────────────────────────────────────── */
 (function () {
     const overlay = document.getElementById('confirm-modal');

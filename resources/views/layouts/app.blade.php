@@ -1,11 +1,14 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" data-theme="light">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', config('app.name', 'Eficaz'))</title>
     <link rel="stylesheet" href="{{ asset('css/app.css') }}">
+    <script>
+        (function(){var t=localStorage.getItem('eficaz-theme');if(t)document.documentElement.dataset.theme=t;}());
+    </script>
     @stack('head')
 </head>
 <body>
@@ -17,7 +20,7 @@
         <a href="{{ route('my-registrations') }}">Minhas inscrições</a>
         <a href="{{ route('events.create') }}">Criar evento</a>
         <span class="nav-spacer"></span>
-        <span style="font-size:.875rem;color:#6b7280">{{ Auth::user()->name }}</span>
+        <span style="font-size:.875rem;color:var(--text-muted)">{{ Auth::user()->name }}</span>
         <form method="POST" action="{{ route('logout') }}" style="display:inline">
             @csrf
             <button type="submit" class="btn-link">Sair</button>
@@ -29,6 +32,7 @@
             <a href="{{ route('register') }}">Cadastrar</a>
         @endif
     @endauth
+    <button id="theme-toggle" class="theme-toggle" aria-label="Alternar tema"></button>
 </nav>
 
 <main class="container">
